@@ -20,9 +20,9 @@ for e in E:
  el=not (e['owner']!=R['user'] or a.get('pinned') or a.get('type')=='open_question' or a.get('resolved_at') or a.get('superseded_by') or a.get('epistemic_status') in ('superseded', 'archived') or 'user:universal' in sc or (sc and rs and not set(sc)&rs))
  r=[e['id'], el, s, p, a.get('participants') or [], a.get('superseded_by')]
  L.append(r); M[e['id']]=r
-for _ in range(9):
+for _ in range(99):
  for r in L:
-  if r[5] and r[5] in M:
+  if r[5] in M:
    t=M[r[5]]; t[2]|=r[2]; t[3]|=r[3]
 out=[]
 if mb is None or pc<mb:
