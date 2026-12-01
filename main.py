@@ -10,25 +10,23 @@ for e in E:
  a=e.get('attributes') or {}
  sc=a.get('scope') or []
  if a.get('pinned') and ('user:universal' in sc or not sc or set(sc)&rs): pc+=1
- s={w for w in re.findall('[a-z0-9]+', (a.get('canonical_name') or '').replace('_', ' ').lower()) if len(w)>2}
+ s=set(re.findall('[a-z0-9]{3,}', (a.get('canonical_name') or '').lower()))
  p=set()
  for al in a.get('aliases') or []:
   ws=re.findall('[a-z0-9]+', al.lower())
-  if len(ws)==1:
-   if len(ws[0])>1: s.add(ws[0])
-  elif ws: p.add(frozenset(ws))
+  if len(ws)>1: p.add(frozenset(ws))
+  elif ws and len(ws[0])>1: s.add(ws[0])
  el=not (e['owner']!=R['user'] or a.get('pinned') or a.get('type')=='open_question' or a.get('resolved_at') or a.get('superseded_by') or a.get('epistemic_status') in ('superseded', 'archived') or 'user:universal' in sc or (sc and rs and not set(sc)&rs))
  r=[e['id'], el, s, p, a.get('participants') or [], a.get('superseded_by')]
  L.append(r); M[e['id']]=r
-for _ in range(99):
+for _ in L:
  for r in L:
-  if r[5] in M:
-   t=M[r[5]]; t[2]|=r[2]; t[3]|=r[3]
+  t=M.get(r[5])
+  if t: t[2]|=r[2]; t[3]|=r[3]
 out=[]
 if mb is None or pc<mb:
- V={w[:i]+w[i+1:] for w in Q if len(w)>3 for i in range(len(w))} | {w[:i]+w[i+1]+w[i]+w[i+2:] for w in Q if len(w)>3 for i in range(len(w)-1)} | {w[:i]+c+w[i:] for w in Q if len(w)>3 for i in range(len(w)+1) for c in 'abcdefghijklmnopqrstuvwxyz0123456789'}
- T=[(len(r[2]&Q)+2*sum(x<=Q for x in r[3]), r) for r in L if r[1]]
- T=[(n, r) for n, r in T if n or any(len(w)>3 and w in V for w in r[2])]
+ V={w[:i]+w[i+1:] for w in Q if len(w)>4 for i in range(len(w))} | {w[:i]+w[i+1]+w[i]+w[i+2:] for w in Q if len(w)>3 for i in range(len(w)-1)} | {w[:i]+c+w[i:] for w in Q if len(w)>3 for i in range(len(w)+1) for c in 'abcdefghijklmnopqrstuvwxyz0123456789'}
+ T=[(n, r) for r in L if r[1] for n in [len(r[2]&Q)+2*sum(x<=Q for x in r[3])] if n or r[2]&V]
  T.sort(key=lambda t:-t[0])
  out=[r[0] for n, r in T]
  for n, r in T:
